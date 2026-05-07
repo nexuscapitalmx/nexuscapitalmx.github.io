@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus Capital MX — Inteligencia Financiera Autónoma</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --gold-dim: #8B6914;
+    --bg: #050508;
+    --bg2: #0A0A12;
+    --text: #E8E0D0;
+    --text-dim: #6B6457;
+    --accent: #1A1A2E;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 32px; height: 32px;
+    border: 1px solid var(--gold-dim);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.15s ease;
+  }
+
+  /* Canvas */
+  #canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* Nav */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 24px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(201,168,76,0.08);
+    background: linear-gradient(to bottom, rgba(5,5,8,0.9), transparent);
+    backdrop-filter: blur(8px);
+  }
+
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  .nav-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    background: #22C55E;
+    border-radius: 50%;
+    animation: pulse-green 2s infinite;
+  }
+
+  @keyframes pulse-green {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(34,197,94,0.4); }
+    50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(34,197,94,0); }
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 120px 48px 80px;
+  }
+
+  .hero-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.5em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.5s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(56px, 10vw, 120px);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 8px;
+    opacity: 0;
+    animation: fadeUp 1.2s ease 0.7s forwards;
+  }
+
+  .hero-title span {
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .hero-subtitle-line {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px, 5vw, 56px);
+    font-weight: 300;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 1.2s ease 0.9s forwards;
+  }
+
+  .hero-divider {
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    margin: 0 auto 48px;
+    opacity: 0;
+    animation: fadeUp 1s ease 1.1s forwards;
+  }
+
+  .hero-tagline {
+    font-size: 12px;
+    letter-spacing: 0.25em;
+    color: var(--text-dim);
+    max-width: 480px;
+    line-height: 2;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 1s ease 1.3s forwards;
+  }
+
+  /* Countdown */
+  .countdown-section {
+    position: relative;
+    z-index: 10;
+    padding: 80px 48px;
+    text-align: center;
+    border-top: 1px solid rgba(201,168,76,0.08);
+  }
+
+  .countdown-label {
+    font-size: 9px;
+    letter-spacing: 0.6em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 40px;
+  }
+
+  .countdown {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    margin-bottom: 64px;
+  }
+
+  .countdown-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .countdown-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 64px;
+    font-weight: 300;
+    color: var(--gold);
+    line-height: 1;
+    min-width: 80px;
+  }
+
+  .countdown-unit {
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .countdown-sep {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px;
+    color: var(--gold-dim);
+    line-height: 1;
+    padding-top: 8px;
+  }
+
+  /* Agents section */
+  .agents-section {
+    position: relative;
+    z-index: 10;
+    padding: 80px 48px;
+    max-width: 900px;
+    margin: 0 auto;
+    border-top: 1px solid rgba(201,168,76,0.08);
+  }
+
+  .section-label {
+    font-size: 9px;
+    letter-spacing: 0.6em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 48px;
+    text-align: center;
+  }
+
+  .agents-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: rgba(201,168,76,0.08);
+    border: 1px solid rgba(201,168,76,0.08);
+  }
+
+  .agent-card {
+    background: var(--bg);
+    padding: 32px 24px;
+    transition: background 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .agent-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .agent-card:hover { background: var(--bg2); }
+  .agent-card:hover::before { opacity: 1; }
+
+  .agent-id {
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    color: var(--gold-dim);
+    margin-bottom: 16px;
+  }
+
+  .agent-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--gold-light);
+    margin-bottom: 8px;
+  }
+
+  .agent-desc {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    line-height: 1.8;
+  }
+
+  /* Ticker */
+  .ticker {
+    position: relative;
+    z-index: 10;
+    border-top: 1px solid rgba(201,168,76,0.08);
+    border-bottom: 1px solid rgba(201,168,76,0.08);
+    padding: 14px 0;
+    overflow: hidden;
+    background: rgba(201,168,76,0.02);
+  }
+
+  .ticker-track {
+    display: flex;
+    gap: 64px;
+    animation: ticker 30s linear infinite;
+    white-space: nowrap;
+  }
+
+  .ticker-item {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .ticker-item span { color: var(--gold); }
+
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* Footer */
+  footer {
+    position: relative;
+    z-index: 10;
+    padding: 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(201,168,76,0.08);
+  }
+
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    color: var(--gold-dim);
+    letter-spacing: 0.2em;
+  }
+
+  .footer-copy {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .footer-tag {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Grid overlay */
+  .grid-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(201,168,76,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.02) 1px, transparent 1px);
+    background-size: 80px 80px;
+  }
+
+  /* Corner decorations */
+  .corner {
+    position: fixed;
+    width: 40px; height: 40px;
+    z-index: 5;
+    pointer-events: none;
+  }
+  .corner-tl { top: 80px; left: 24px; border-top: 1px solid var(--gold-dim); border-left: 1px solid var(--gold-dim); }
+  .corner-tr { top: 80px; right: 24px; border-top: 1px solid var(--gold-dim); border-right: 1px solid var(--gold-dim); }
+  .corner-bl { bottom: 24px; left: 24px; border-bottom: 1px solid var(--gold-dim); border-left: 1px solid var(--gold-dim); }
+  .corner-br { bottom: 24px; right: 24px; border-bottom: 1px solid var(--gold-dim); border-right: 1px solid var(--gold-dim); }
+
+  /* Scan line */
+  .scanline {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(to right, transparent, rgba(201,168,76,0.3), transparent);
+    z-index: 6;
+    animation: scan 8s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes scan {
+    0% { top: 0%; }
+    100% { top: 100%; }
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    .hero { padding: 100px 24px 60px; }
+    .agents-grid { grid-template-columns: 1fr; }
+    .countdown { gap: 24px; }
+    .countdown-num { font-size: 44px; }
+    footer { flex-direction: column; gap: 16px; text-align: center; }
+    .corner { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<canvas id="canvas"></canvas>
+<div class="grid-overlay"></div>
+<div class="scanline"></div>
+<div class="corner corner-tl"></div>
+<div class="corner corner-tr"></div>
+<div class="corner corner-bl"></div>
+<div class="corner corner-br"></div>
+
+<nav>
+  <div class="nav-logo">NCI · MX</div>
+  <div class="nav-status">
+    <div class="status-dot"></div>
+    Sistema activo
+  </div>
+</nav>
+
+<!-- Ticker -->
+<div class="ticker" style="position:relative;z-index:10;margin-top:72px;">
+  <div class="ticker-track" id="ticker">
+    <div class="ticker-item">DIRECTOR AGENT <span>▸ OPERATIVO</span></div>
+    <div class="ticker-item">QUANT AGENT <span>▸ ANALIZANDO</span></div>
+    <div class="ticker-item">COMMS AGENT <span>▸ EN ESPERA</span></div>
+    <div class="ticker-item">SECURITY AGENT <span>▸ MONITOREANDO</span></div>
+    <div class="ticker-item">EVALUATOR <span>▸ VERIFICANDO</span></div>
+    <div class="ticker-item">RESOURCE AGENT <span>▸ BALANCEANDO</span></div>
+    <div class="ticker-item">DIRECTOR AGENT <span>▸ OPERATIVO</span></div>
+    <div class="ticker-item">QUANT AGENT <span>▸ ANALIZANDO</span></div>
+    <div class="ticker-item">COMMS AGENT <span>▸ EN ESPERA</span></div>
+    <div class="ticker-item">SECURITY AGENT <span>▸ MONITOREANDO</span></div>
+    <div class="ticker-item">EVALUATOR <span>▸ VERIFICANDO</span></div>
+    <div class="ticker-item">RESOURCE AGENT <span>▸ BALANCEANDO</span></div>
+  </div>
+</div>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-eyebrow">Inteligencia Financiera Autónoma · México</div>
+  <h1 class="hero-title">NEXUS<br><span>CAPITAL</span></h1>
+  <div class="hero-subtitle-line">Intelligence</div>
+  <div class="hero-divider"></div>
+  <p class="hero-tagline">Sistema multi-agente autónomo<br>para decisiones financieras de precisión</p>
+</section>
+
+<!-- Countdown -->
+<div class="countdown-section">
+  <div class="countdown-label">Lanzamiento oficial en</div>
+  <div class="countdown">
+    <div class="countdown-item">
+      <div class="countdown-num" id="days">000</div>
+      <div class="countdown-unit">Días</div>
+    </div>
+    <div class="countdown-sep">·</div>
+    <div class="countdown-item">
+      <div class="countdown-num" id="hours">00</div>
+      <div class="countdown-unit">Horas</div>
+    </div>
+    <div class="countdown-sep">·</div>
+    <div class="countdown-item">
+      <div class="countdown-num" id="minutes">00</div>
+      <div class="countdown-unit">Minutos</div>
+    </div>
+    <div class="countdown-sep">·</div>
+    <div class="countdown-item">
+      <div class="countdown-num" id="seconds">00</div>
+      <div class="countdown-unit">Segundos</div>
+    </div>
+  </div>
+</div>
+
+<!-- Agents -->
+<section class="agents-section">
+  <div class="section-label">Arquitectura del Sistema · 6 Agentes Activos</div>
+  <div class="agents-grid">
+    <div class="agent-card">
+      <div class="agent-id">AGT-001</div>
+      <div class="agent-name">Director</div>
+      <div class="agent-desc">Diseña y delega. Nunca ejecuta. Toma decisiones estratégicas con Claude Haiku.</div>
+    </div>
+    <div class="agent-card">
+      <div class="agent-id">AGT-002</div>
+      <div class="agent-name">Quant</div>
+      <div class="agent-desc">Backtesting real con Yahoo Finance. Métricas verificadas. Sin alucinaciones.</div>
+    </div>
+    <div class="agent-card">
+      <div class="agent-id">AGT-003</div>
+      <div class="agent-name">Comms</div>
+      <div class="agent-desc">Comunicaciones verificadas vía SMTP real con Message-ID como prueba.</div>
+    </div>
+    <div class="agent-card">
+      <div class="agent-id">AGT-004</div>
+      <div class="agent-name">Evaluator</div>
+      <div class="agent-desc">Verifica que lo que los agentes dijeron que hicieron realmente sucedió.</div>
+    </div>
+    <div class="agent-card">
+      <div class="agent-id">AGT-005</div>
+      <div class="agent-name">Security</div>
+      <div class="agent-desc">Auditorías con Claude Sonnet. Requiere aprobación humana vía Telegram.</div>
+    </div>
+    <div class="agent-card">
+      <div class="agent-id">AGT-006</div>
+      <div class="agent-name">Resource</div>
+      <div class="agent-desc">Monitoreo de sistema con psutil. Balanceo de carga automático en tiempo real.</div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-logo">Nexus Capital MX</div>
+  <div class="footer-copy">© 2026 · Todos los derechos reservados</div>
+  <div class="footer-tag">nexuscapitalmx.github.io</div>
+</footer>
+
+<script>
+// Cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx - 4 + 'px';
+  cursor.style.top = my - 4 + 'px';
+});
+function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx - 16 + 'px';
+  ring.style.top = ry - 16 + 'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+
+// Canvas — neural network nodes
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+
+const GOLD = 'rgba(201,168,76,';
+const nodes = Array.from({length: 60}, () => ({
+  x: Math.random() * canvas.width,
+  y: Math.random() * canvas.height,
+  vx: (Math.random() - 0.5) * 0.3,
+  vy: (Math.random() - 0.5) * 0.3,
+  r: Math.random() * 2 + 1,
+  pulse: Math.random() * Math.PI * 2
+}));
+
+function drawCanvas() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const t = Date.now() * 0.001;
+
+  nodes.forEach(n => {
+    n.x += n.vx; n.y += n.vy;
+    if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
+    if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
+    n.pulse += 0.02;
+  });
+
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const dx = nodes[i].x - nodes[j].x;
+      const dy = nodes[i].y - nodes[j].y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 150) {
+        const alpha = (1 - dist/150) * 0.4;
+        ctx.beginPath();
+        ctx.strokeStyle = GOLD + alpha + ')';
+        ctx.lineWidth = 0.5;
+        ctx.moveTo(nodes[i].x, nodes[i].y);
+        ctx.lineTo(nodes[j].x, nodes[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+
+  nodes.forEach(n => {
+    const glow = (Math.sin(n.pulse) + 1) / 2;
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+    ctx.fillStyle = GOLD + (0.4 + glow * 0.6) + ')';
+    ctx.fill();
+  });
+
+  requestAnimationFrame(drawCanvas);
+}
+drawCanvas();
+
+// Countdown — target: Jan 1 2027
+const target = new Date('2027-01-01T00:00:00');
+function updateCountdown() {
+  const now = new Date();
+  const diff = target - now;
+  if (diff <= 0) return;
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  document.getElementById('days').textContent = String(d).padStart(3, '0');
+  document.getElementById('hours').textContent = String(h).padStart(2, '0');
+  document.getElementById('minutes').textContent = String(m).padStart(2, '0');
+  document.getElementById('seconds').textContent = String(s).padStart(2, '0');
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+</script>
+</body>
+</html>
